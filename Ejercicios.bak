@@ -1,0 +1,127 @@
+
+#lang racket/base
+" Estudiante: Mariana Gonzalez Sanabria"
+
+
+;1. Funcion Factorial 
+
+(define (factorial num)
+  (cond
+    ((= num 0) 1)                   ;  Si el numero es 0, el resultado es 1
+    (else (* num (factorial (- num 1)))))) ; Calcula recursivamente el factorial
+
+;2. Funcion Fibonacci
+
+ (define (fibonacci num)
+  (cond
+    ((<= num 2) 1)                 ; Si el numero es menor o igual a 2, el resultado es 1
+    (else (+ (fibonacci (- num 1)) (fibonacci (- num 2))))))   ; calcula recursivamente fibonacci,suma los resultados de los dos nÃomeros anteriores
+
+;3. Funcion Miembro lista 
+
+(define (miembro elemento lista)                               
+  (define (buscar elemento lista)                              ;funcion interna buscar
+    (cond                                                      
+      ((null? lista) #f)                                       ; Si la lista esta vacia retorna #f
+      ((equal? (car lista) elemento) #t)                        ; Si el primer elemento de la lista es igual al elemento buscado retorna #t
+      (else (buscar elemento (cdr lista)))))                    ; Sino continua recursivamente
+  
+  (buscar elemento lista))                                     ; Llama la funcion buscar con el elemento y la lista como argumentos
+
+
+;4.////////////////////////////// Funcion Eliminar Elem Lista ///////////////////////////////////
+
+(define (eliminar elemento lista)
+  (define (eliminar_aux lista nueva-lista)
+    (cond
+      ((null? lista) nueva-lista)               ; Cuando la lista original estÃ¡ vacÃ­a, retorna la nueva lista
+      ((equal? (car lista) elemento)            ; primer elemento de la lista igual al elemento a eliminar
+       (eliminar_aux (cdr lista) nueva-lista))  ; Llama recursivamente a eliminar_aux
+      (else                                     
+       (eliminar_aux (cdr lista)               ; Llama recursivamente a eliminar_aux, agrega la nueva lista con el elemento distinto
+                      (append nueva-lista  (list (car lista)))))))
+ 
+  (eliminar_aux lista '()))  ; Llama la funcion aux y una lista vacÃ­a como nueva lista
+
+
+;5.////////////////////////////// Funcion Quicksort ///////////////////////////////////
+(define (Pivote lista)
+  (car lista))
+
+(define (Mayores ele lista)
+  (cond ((null? lista) lista)
+   ((>= (car lista) ele) (cons (car lista) (Mayores ele (cdr lista))))
+                        (else (Mayores ele (cdr lista)))))
+
+(define (Menores ele lista)
+  (cond ((null? lista) lista)
+  ((> ele (car lista)) (cons (car lista) (Menores ele (cdr lista))))
+                        (else (Menores ele (cdr lista)))))
+
+(define (Quicksort lista)
+  (cond ((null? lista) lista)
+        (else (QS_Aux (Pivote lista) (cdr lista)))))
+
+(define (QS_Aux Piv lista)
+  (append(Quicksort (Menores Piv lista))
+         (list Piv)
+         (Quicksort (Mayores Piv lista))))
+
+;6.////////////////////////////// Funcion automovil ///////////////////////////////////
+
+(define (automovil atributos valores)
+  (define (automovil-aux atrs vals)
+    (if (null? atrs) '() ;si la lista de atributos estÃ¡ vacÃ­a, retorna una lista vacÃ­a
+        (cons (list (car vals) (car atrs)) ;; Construye una lista que contiene el par (valor, atributo) actual
+              (automovil-aux (cdr atrs) (cdr vals))))) ;llama funcion aux con el resto de las listas de atributos y valores
+
+  (automovil-aux atributos valores))
+
+;7.////////////////////////////// Funcion Eliminar elem arbol ///////////////////////////////
+
+; El codigo esta incompleto, solo elimina el padre ej:
+;(eliminar-elemento-arbol '30 '(50 (30 (20 (10) ()) (40 () ())) (70 () (80 () ())))), resultado sera '(50 (40 () (20 () ())) (70 () (80 () ())))
+
+(define (eliminar-elemento-arbol elemento arbol)
+  (cond
+    ((null? arbol) '()) ; Si el Ã¡rbol estÃ¡ vacÃ­o no hay nada que eliminar
+    ((= elemento (car arbol)) ; Si el elemento es igual a un padre del Ã¡rbol
+     (cond
+       ((and (null? (cadr arbol)) (null? (caddr arbol))) '()) ; Si los dos hijos son nulos
+       ((null? (cadr arbol)) (caddr arbol)) ; Si el hijo izquierdo es nulo
+       ((null? (caddr arbol)) (cadr arbol)) ; Si el hijo derecho es nulo
+       (else ; Si tiene ambos hijos presentes
+        (let ((menor-sucesor (encontrar-menor-elemento (caddr arbol))))
+          (list menor-sucesor
+                (eliminar-elemento-arbol menor-sucesor (caddr arbol))
+                (eliminar-elemento-arbol elemento (cadr arbol)))))))
+    (else ; Si el elemento no es un padre del Ã¡rbol
+     (cons (car arbol) ; Conserva el padre y busca en los hijos
+           (list (eliminar-elemento-arbol elemento (cadr arbol))
+                 (eliminar-elemento-arbol elemento (caddr arbol)))))))
+
+(define (encontrar-menor-elemento arbol) ; FunciÃ3n aux para encontrar el menor elemento de un Ã¡rbol
+  (if (null? (cadr arbol))
+      (car arbol) ; Si el hijo izquierdo es nulo, el nodo actual es el menor
+      (encontrar-menor-elemento (cadr arbol)))) ; Si el hijo izquierdo no es nulo sigue buscando
+
+
+;8.////////////////////////////// Funcion Recorrer Grafo ////////////////////////////////////
+
+; No lo pude realizar
+
+;9.////////////////////////////// Funcion  Longitud lista ///////////////////////////////////
+
+; Longitud / RecursiÃ3n de pila
+(define (longitud-pila lista)
+  (cond
+    ((null? lista) 0) ; si la lista es nula retorne el resultado
+    (else (+ 1 (longitud-pila (cdr lista))))))
+
+; Longitud / RecursiÃ3n de cola
+(define (longitud-cola lista)
+  (define (longitud-aux lista resultado) 
+    (cond
+      ((null? lista) resultado) ; si la lista es nula retorna el resultado
+      (else (longitud-aux (cdr lista) (+ 1 resultado))))) ; corta la lista, agrega uno al resultado y regresa a la funcion aux
+  (longitud-aux lista 0))
